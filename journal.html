@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Self-Care Journal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: #e8d5e0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .journal-container {
+            max-width: 900px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .page {
+            display: none;
+            min-height: 600px;
+            background-size: cover;
+            background-position: center;
+            padding: 40px;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background: #f5e6f0;
+            border-bottom: 2px solid #d4a5c4;
+        }
+
+        .nav-btn {
+            padding: 10px 20px;
+            background: #d4a5c4;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover {
+            background: #c48fb4;
+            transform: translateY(-2px);
+        }
+
+        .nav-btn:disabled {
+            background: #e8d5e0;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .page-indicator {
+            font-size: 14px;
+            color: #8b5a7e;
+        }
+
+        /* Quick Menu */
+        .quick-menu {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 15px;
+            background: #faf5f8;
+            border-bottom: 1px solid #d4a5c4;
+        }
+
+        .quick-btn {
+            padding: 8px 15px;
+            background: white;
+            border: 2px solid #d4a5c4;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+            color: #6b4760;
+        }
+
+        .quick-btn:hover {
+            background: #d4a5c4;
+            color: white;
+        }
+
+        /* Streak Counter */
+        .streak-counter {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #d4a5c4, #c48fb4);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            z-index: 1000;
+            text-align: center;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .streak-number {
+            font-size: 32px;
+            font-weight: bold;
+            display: block;
+        }
+
+        .streak-text {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #f5e6f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #d4a5c4, #8b5a7e);
+            transition: width 0.3s ease;
+        }
+
+        .cover-page {
+            background: linear-gradient(135deg, #f5e6f0 0%, #e8d5e0 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .cover-title {
+            font-size: 48px;
+            color: #6b4760;
+            margin-bottom: 20px;
+        }
+
+        .cover-subtitle {
+            font-size: 24px;
+            color: #8b5a7e;
+            margin-bottom: 40px;
+        }
+
+        .start-btn {
+            padding: 15px 40px;
+            font-size: 20px;
+            background: #d4a5c4;
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .start-btn:hover {
+            background: #c48fb4;
+            transform: scale(1.05);
+        }
+
+        input[type="text"],
+        input[type="date"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #d4a5c4;
+            border-radius: 10px;
+            font-family: 'Georgia', serif;
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.9);
+            transition: all 0.2s;
+        }
+
+        input[type="text"]:focus,
+        input[type="date"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #8b5a7e;
+            box-shadow: 0 0 0 3px rgba(139, 90, 126, 0.1);
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin: 5px;
+            cursor: pointer;
+        }
+
+        .color-box {
+            width: 50px;
+            height: 50px;
+            border: 3px solid #6b4760;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .color-box:hover {
+            transform: scale(1.1);
+        }
+
+        .color-box.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 0 0 3px rgba(0,0,0,0.5);
+        }
+
+        .color-selector {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 5px;
+            color: #6b4760;
+            font-weight: bold;
+        }
+
+        h1, h2 {
+            color: #6b4760;
+            margin-bottom: 20px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .breathing-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f5e6f0, #d4a5c4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px auto;
+            font-size: 24px;
+            color: #6b4760;
+            font-weight: bold;
+        }
+
+        .habit-table {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .habit-row {
+            display: grid;
+            grid-template-columns: 2fr repeat(3, 1fr);
+            gap: 10px;
+            padding: 10px;
+            border-bottom: 1px solid #d4a5c4;
+            align-items: center;
+        }
+
+        .habit-row input[type="text"] {
+            margin: 0;
+        }
+
+        .save-btn {
+            margin-top: 20px;
+            padding: 10px 30px;
+            background: #8b5a7e;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+
+        .save-btn:hover {
+            background: #6b4760;
+            transform: translateY(-2px);
+        }
+
+        .saved-message {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #44aa44;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            display: none;
+            z-index: 1000;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .saved-message.show {
+            display: block;
+            animation: fadeInOut 2s;
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+            10%, 90% { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+
+        /* Daily Prompt */
+        .daily-prompt {
+            background: linear-gradient(135deg, #fff9e6, #fffbf0);
+            border: 2px solid #ffd700;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.2);
+        }
+
+        .daily-prompt h3 {
+            color: #b8860b;
+            margin-bottom: 10px;
+        }
+
+        .daily-prompt p {
+            color: #8b7500;
+            font-style: italic;
+            font-size: 18px;
+        }
+
+        /* Encouragement Messages */
+        .encouragement {
+            background: rgba(255, 255, 255, 0.9);
+            border-left: 4px solid #d4a5c4;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+            font-style: italic;
+            color: #6b4760;
+        }
+
+        /* Word Count */
+        .word-count {
+            text-align: right;
+            font-size: 12px;
+            color: #8b5a7e;
+            margin-top: 5px;
+        }
+
+        /* Mood Stats */
+        .mood-stats {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .mood-stats h3 {
+            color: #6b4760;
+            margin-bottom: 15px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f5e6f0;
+        }
+
+        /* Export Button */
+        .export-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #8b5a7e;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+            z-index: 999;
+        }
+
+        .export-btn:hover {
+            background: #6b4760;
+            transform: scale(1.1);
+        }
+
+        /* Reminder Notification */
+        .reminder {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            border-left: 4px solid #d4a5c4;
+            display: none;
+            z-index: 1000;
+            max-width: 300px;
+        }
+
+        .reminder.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(0); }
+        }
+
+        .reminder-close {
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #8b5a7e;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .grid-2, .grid-3 {
+                grid-template-columns: 1fr;
+            }
+            
+            .streak-counter {
+                top: 10px;
+                right: 10px;
+                padding: 10px 15px;
+            }
+            
+            .streak-number {
+                font-size: 24px;
+            }
+            
+            .quick-menu {
+                padding: 10px;
+            }
+            
+            .quick-btn {
+                font-size: 11px;
+                padding: 6px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Streak Counter -->
+    <div class="streak-counter" id="streakCounter">
+        <span class="streak-number" id="streakNumber">0</span>
+        <span class="streak-text">🔥 Day Streak</span>
+    </div>
+
+    <!-- Export Button -->
+    <button class="export-btn" id="exportBtn" title="Export Journal">📥</button>
+
+    <!-- Saved Message -->
+    <div class="saved-message" id="savedMessage">✓ Saved!</div>
+
+    <!-- Reminder -->
+    <div class="reminder" id="reminder">
+        <button class="reminder-close" onclick="closeReminder()">×</button>
+        <strong>💜 Reminder:</strong>
+        <p id="reminderText">Time to journal! Take a moment for yourself.</p>
+    </div>
+    
+    <div class="journal-container">
+        <!-- Progress Bar -->
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+        </div>
+
+        <div class="navigation">
+            <button class="nav-btn" id="prevBtn">← Previous</button>
+            <span class="page-indicator" id="pageIndicator">Page 1 of 20</span>
+            <button class="nav-btn" id="nextBtn">Next →</button>
+        </div>
+
+        <!-- Quick Jump Menu -->
+        <div class="quick-menu">
+            <button class="quick-btn" onclick="jumpToPage(6)">📝 Today</button>
+            <button class="quick-btn" onclick="jumpToPage(7)">🙏 Gratitude</button>
+            <button class="quick-btn" onclick="jumpToPage(8)">💪 Affirmations</button>
+            <button class="quick-btn" onclick="jumpToPage(9)">📊 Weekly Mood</button>
+            <button class="quick-btn" onclick="jumpToPage(13)">🧘 Breathe</button>
+            <button class="quick-btn" onclick="jumpToPage(14)">🧠 Mind Dump</button>
+            <button class="quick-btn" onclick="jumpToPage(18)">🎯 Goals</button>
+        </div>
+
+        <!-- Page 0: Cover -->
+        <div class="page active cover-page">
+            <h1 class="cover-title">🌸 My Self Care Journal 🌸</h1>
+            <p class="cover-subtitle">Your personal space for growth and reflection</p>
+            <div style="margin-bottom: 20px;">
+                <p style="color: #8b5a7e; font-size: 18px;">✨ Start building your daily practice today</p>
+            </div>
+            <button class="start-btn" id="startBtn">Begin Your Journey</button>
+        </div>
+
+        <!-- Page 1-2: Notes Pages -->
+        <div class="page" style="background: linear-gradient(135deg, #f5e6f0 0%, #e8d5e0 100%);">
+            <h1 style="text-align: center; font-style: italic;">Notes</h1>
+            <div class="encouragement">
+                💭 Your thoughts matter. Write freely without judgment.
+            </div>
+            <textarea placeholder="Write your thoughts here..." id="notes1"></textarea>
+            <div class="word-count" id="notes1Count">0 words</div>
+            <textarea placeholder="Continue writing..." id="notes1b"></textarea>
+            <div class="word-count" id="notes1bCount">0 words</div>
+            <button class="save-btn">Save Notes</button>
+        </div>
+
+        <div class="page" style="background: linear-gradient(135deg, #f5e6f0 0%, #e8d5e0 100%);">
+            <h1 style="text-align: center; font-style: italic;">Notes</h1>
+            <textarea placeholder="Write your thoughts here..." id="notes2"></textarea>
+            <div class="word-count" id="notes2Count">0 words</div>
+            <textarea placeholder="Continue writing..." id="notes2b"></textarea>
+            <div class="word-count" id="notes2bCount">0 words</div>
+            <button class="save-btn">Save Notes</button>
+        </div>
+
+        <!-- Page 3: Motivational Quote -->
+        <div class="page" style="background: linear-gradient(135deg, #f5e6f0 0%, #e8d5e0 100%);">
+            <div style="text-align: center; padding: 100px 40px;">
+                <h1 style="font-size: 48px; font-style: italic; color: #6b4760;">
+                    "Keep going, you're growing."
+                </h1>
+            </div>
+        </div>
+
+        <!-- Page 4: Journal Cover -->
+        <div class="page" style="background: linear-gradient(135deg, #f5e6f0 0%, #e8d5e0 100%);">
+            <div style="text-align: center; padding-top: 200px;">
+                <h1 style="font-size: 56px;">My Self Care<br>Journal</h1>
+                <p style="margin-top: 20px; color: #8b5a7e; font-size: 20px;" id="journalDate"></p>
+            </div>
+        </div>
+
+        <!-- Page 5: Ownership & Quotes -->
+        <div class="page" style="background: linear-gradient(135deg, #f5e6f0 0%, #e8d5e0 100%);">
+            <h1>Who Does This Belong To?</h1>
+            <label>Name:</label>
+            <input type="text" id="ownerName" placeholder="Enter your name">
+            <h2 style="margin-top: 40px;">Write your Favorite motivational quotes here</h2>
+            <div class="encouragement">
+                💡 Choose quotes that inspire you to keep going on tough days
+            </div>
+            <div class="grid-2">
+                <textarea id="quote1" placeholder="Quote 1"></textarea>
+                <textarea id="quote2" placeholder="Quote 2"></textarea>
+                <textarea id="quote3" placeholder="Quote 3"></textarea>
+                <textarea id="quote4" placeholder="Quote 4"></textarea>
+            </div>
+            <button class="save-btn">Save</button>
+        </div>
+
+        <!-- Page 6: Daily Experience -->
+        <div class="page" style="background: linear-gradient(135deg, #f5e6f0 0%, #e8d5e0 100%);">
+            <h1>Daily Experience</h1>
+            
+            <!-- Daily Prompt -->
+            <div class="daily-prompt">
+                <h3>✨ Today's Prompt</h3>
+                <p id="dailyPromptText">What made you smile today?</p>
+            </div>
+
+            <label>Date:</label>
+            <input type="date" id="dailyDate">
+            
+            <h2 style="margin-top: 30px;">Write your experience today</h2>
+            <textarea id="dailyExperience" style="min-height: 200px;" placeholder="Describe your day..."></textarea>
+            <div class="word-count" id="dailyExpCount">0 words</div>
+            
+            <div style="margin-top: 30px; padding: 20px; background: rgba(255,255,255,0.9); border-radius: 15px;">
+                <h3 style="color: #6b4760;">How are you feeling today?</h3>
+                <div class="color-selector">
+                    <div class="color-box" style="background: #ff4444;" data-feeling="red" title="Bad"></div>
+                    <div class="color-box" style="background: #ffa944;" data-feeling="orange" title="Okay"></div>
+                    <div class="color-box" style="background: #44aa44;" data-feeling="green" title="Good"></div>
+                </div>
+                <p id="selectedFeeling" style="margin-top: 10px; font-style: italic;"></p>
+            </div>
+            
+            <div style="margin-top: 30px; padding: 20px; background: rgba(255,255,255,0.9); border-radius: 15px;">
+                <h3 style="color: #6b4760;">Quote of the Day</h3>
+                <input type="text" id="dailyQuote" placeholder="Enter an inspiring quote">
+            </div>
+            
+            <button class="save-btn">Save Entry</button>
+        </div>
+
+        <!-- Page 7: Gratitude -->
+        <div class="page" style="background: linear-gradient(135deg, #f5e6f0 0%, #e8d5e0 100%);">
+            <h1 style="font-style: italic;">What are you grateful for today?</h1>
+            <div class="encouragement">
+                🙏 Gratitude shifts your focus to abundance. Even small things count!
+            </div>
+            <div class="grid-3">
+                <textarea id="grateful1" placeholder="Gratitude 1"></textarea>
+                <textarea id="grateful2" placeholder="Gratitude 2"></textarea>
+                <textarea id="grateful3" placeholder="Gratitude 3"></textarea>
+            </div>
+            <button class="save-btn">Save</button>
+        </div>
+
+        <!-- Page 8: Affirmations -->
+        <div class="page" style="background: linear-gradient(135deg, #f5e6f0 0%, #e8d5e0 100%);">
+            <h1>Affirmations Page</h1>
+            <p style="font-size: 18px; margin-bottom: 30px;">Write positive statements to keep yourself motivated</p>
+            <div class="encouragement">
+                💪 Speak these out loud every morning. You are worthy of all good things!
+            </div>
+            <textarea id="affirmation1" placeholder="I am..."></textarea>
+            <textarea id="affirmation2" placeholder="I can..."></textarea>
+            <textarea id="affirmation3" placeholder="I will..."></textarea>
+            <textarea id="affirmation4" placeholder="I deserve..."></textarea>
+            <button class="save-btn">Save Affirmations</button>
+        </div>
+
+        <!-- Page 9: Weekly Mood -->
+        <div class="page" style="background: linear-gradient(135deg, #f5e6f0 0%, #e8d5e0 100%);">
+            <h1>Weekly Mood Overview</h1>
+            <p>Track your emotional patterns throughout the week</p>
+            
+            <!-- Mood Stats -->
+            <div class="mood-stats" id="weeklyStats">
+                <h3>This Week's Summary</h3>
+                <div class="stat-item">
+                    <span>Good Days:</span>
+                    <span id="goodDays">0</span>
+                </div>
+                <div class="stat-item">
+                    <span>Okay Days:</span>
+                    <span id="okayDays">0</span>
+                </div>
+                <div class="stat-item">
+                    <span>Challenging Days:</span>
+                    <span id="badDays">0</span>
+                </div>
+            </div>
+
+            <div class="habit-table">
+                <div class="habit-row" style="font-weight: bold; background: #f5e6f0;">
+                    <div>Date:</div>
+                    <div style="background: #ff4444; color: white; padding: 10px; border-radius: 5px; text-align: center;">😔</div>
+                    <div style="background: #ffa944; color: white; padding: 10px; border-radius: 5px; text-align: center;">😐</div>
+                    <div style="background: #44aa44; color: white; padding: 10px; border-radius: 5px; text-align: center;">😊</div>
+                </div>
+                <div class="habit-row">
+                    <input type="text" id="weekDay1" placeholder="Day 1">
+                    <div style="text-align: center;"><input type="checkbox" id="week1bad" class="mood-check" data-mood="bad"></div>
+                    <div style="text-align: center;"><input type="checkbox" id="week1ok" class="mood-check" data-mood="okay"></div>
+                    <div style="text-align: center;"><input type="checkbox" id="week1good" class="mood-check" data-mood="good"></div>
+                </div>
+                <div class="habit-row">
+                    <input type="text" id="weekDay2" placeholder="Day 2">
+                    <div style="text-align: center;"><input type="checkbox" id="week2bad" class="mood-check" data-mood="bad"></div>
+                    <div style="text-align: center;"><input type="checkbox" id="week2ok" class="mood-check" data-mood="okay"></div>
+                    <div style="text-align: center;"><input type="checkbox" id="week2good" class="mood-check" data-mood="good"></div>
+                </div>
+                <div class="habit-row">
+                    <input type="text" id="weekDay3" placeholder="Day 3">
+                    <div style="text-align: center;"><input type="checkbox" id="week3bad" class="mood-check" data-mood="bad"></div>
+                    <div style="text-align: center;"><input type="checkbox" id="week3ok" class="mood-check" data-mood="okay"></div>
+                    <div style="text-align: center;"><input type="checkbox" id="week3good" class="mood-check" data-mood="good"></div>
+                </div>
+                <div class="habit-row">
+                    <input type="text" id="weekDay4" placeholder="Day 4">
+                    <div style="text-align: center;"><input type="checkbox" id="week4bad" class="mood-check" data-mood="bad"></div>
+                    <div style="text-align: center;"><input type="checkbox" id="week4ok" class="mood-check" data-mood="okay"></div>
+                    <div style="text-align: center;"><input type="checkbox" id="week4good" class="mood-check" data-mood="good"></div>
+                </div>
+                <div class="habit-row">
+                    <input type="text" id="weekDay5" placeholder="Day 5">
+                    <div style="text-align: center;"><input type="checkbox" id="week5bad" class="mood-check" data-mood="bad"></div>
+                    <div style="text-align: center;"><input type="checkbox" id="week5ok" class="mood-check" data-mood="okay"></div>
+                    <div style="text-align: center;"><input type="checkbox" id="week5good" class="mood-check" data-mood="good"></div>
+                </div>
+                <div class="habit-row">
+                    <input type="text" id="weekDay6" placeholder="Day 6">
+                    <div style="text-align: center;"><input type="checkbox" id="week6bad" class="mood-check" data-mood="bad"></div>
+                    <div style="text-align: center;"><input type="checkbox" id="week6ok" class="mood-check" data-mood="okay"></div>
+                    <div style="text-align: center;"><input type="checkbox" id="week6good" class="mood-check" data-mood="good"></div>
+                </div>
+                <div class="habit-row">
+                    <input type="text" id="weekDay7" placeholder="Day 7">
+                    <div style="text-align: center;"><input type="checkbox" id="week7bad" class="mood-check" data-mood="bad"></div>
+                    <div style="text-align: center;"><input type="checkbox" id="week7ok" class="mood-check" data-mood="okay"></div>
+                    <div style="text-align: center;"><input type="checkbox" id="week7good" class="mood-check" data-mood="good"></div>
+                </div>
+            </div>
+            <label style="margin-top: 20px;">Overall feeling of the week:</label>
+            <input type="text" id="weekOverall">
+            <button class="save-btn">Save</button>
+        </div>
+
+        <!-- Page 10: Monthly Mood -->
+        <div class="page" style="background: linear-gradient(135deg, #f5e6f0 0%, #e8d5e0 100%);">
+            <h1 style="font-style: italic;">Monthly Mood Overview</h1>
+            <div style="background: rgba(255,255,255,0.9); padding: 30px; border-radius: 15px; margin-top: 20px;">
+                <label>Week 1 mood colour:</label>
+                <div class="color-selector">
+                    <div class="color-box" style="background: #ff4444;" data-mood="month1" data-value="Bad"></div>
+                    <div class="color-box" style="background: #ffa944;" data-mood="month1" data-value="Okay"></div>
+                    <div class="color-box" style="background: #44aa44;" data-mood="month1" data-value="Good"></div>
+                </div>
+                <input type="text" id="month1" readonly>
+
+                <label>Week 2 mood colour:</label>
+                <div class="color-selector">
+                    <div class="color-box" style="background: #ff4444;" data-mood="month2" data-value="Bad"></div>
+                    <div class="color-box" style="background: #ffa944;" data-mood="month2" data-value="Okay"></div>
+                    <div class="color-box" style="background: #44aa44;" data-mood="month2" data-value="Good"></div>
+                </div>
+                <input type="text" id="month2" readonly>
+
+                <label>Week 3 mood colour:</label>
+                <div class="color-selector">
+                    <div class="color-box" style="background: #ff4444;" data-mood="month3" data-value="Bad"></div>
+                    <div class="color-box" style="background: #ffa944;" data-mood="month3" data-value="Okay"></div>
+                    <div class="color-box" style="background: #44aa44;" data-mood="month3" data-value="Good"></div>
+                </div>
+                <input type="text" id="month3" readonly>
+
+                <label>Week 4 mood colour:</label>
+                <div class="color-selector">
+                    <div class="color-box" style="background: #ff4444;" data-mood="month4" data-value="Bad"></div>
+                    <div class="color-box" style="background: #ffa944;" data-mood="month4" data-value="Okay"></div>
+                    <div class="color-box" style="background: #44aa44;" data-mood="month4" data-value="Good"></div>
+                </div>
+                <input type="text" id="month4" readonly>
+
+                <label>Overall mood colour for the month:</label>
+                <div class="color-selector">
+                    <div class="color-box" style="background: #ff4444;" data-mood="monthOverall" data-value="Bad"></div>
+                    <div class="color-box" style="background: #ffa944;" data-mood="monthOverall" data-value="Okay"></div>
+                    <div class="color-box" style="background: #44aa44;" data-mood="monthOverall" data-value="Good"></div>
+                </div>
+                <input type="text" id="monthOverall" readonly>
+            </div>
+            <button class="save-btn">Save</button>
+        </div>
+
+        <!-- Page 11: Habit Tracker -->
+        <div class="page" style="background: linear-gradient(135deg, #f5e6f0 0%, #e8d5e0 100%);">
+            <h1 style="font-style: italic;">Daily Habit Tracker</h1>
+            <p>Build consistency one day at a time</p>
+            <div class="encouragement">
+                🎯 Small daily actions lead to big transformations!
+            </div>
+            <div class="habit-table">
+                <div class="habit-row" style="font-weight: bold; background: #f5e6f0;">
+                    <div>Habits</div>
+                    <div style="background: #ff4444; color: white; padding: 5px; border-radius: 5px; text-align: center;">😔</div>
+                    <div style="background: #ffa944; color: white; padding: 5px; border-radius: 5px; text-align: center;">😐</div>
+                    <div style="background: #44aa44; color: white; padding: 5px; border-radius: 5px; text-align: center;">😊</div>
+                </div>
+                <div class="habit-row">
+                    <input type="text" id="habit1" placeholder="E.g., Drink 8 glasses of water">
+                    <div style="text-align: center;"><input type="checkbox"></div>
+                    <div style="text-align: center;"><input type="checkbox"></div>
+                    <div style="text-align: center;"><input type="checkbox"></div>
+                </div>
+                <div class="habit-row">
+                    <input type="text" id="habit2" placeholder="E.g., Exercise 30 minutes">
+                    <div style="text-align: center;"><input type="checkbox"></div>
+                    <div style="text-align: center;"><input type="checkbox"></div>
+                    <div style="text-align: center;"><input type="checkbox"></div>
+                </div>
+                <div class="habit-row">
+                    <input type="text" id="habit3" placeholder="E.g., Read for 20 minutes">
+                    <div style="text-align: center;"><input type="checkbox"></div>
+                    <div style="text-align: center;"><input type="checkbox"></div>
+                    <div style="text-align: center;"><input type="checkbox"></div>
+                </div>
+                <div class="habit-row">
+                    <input type="text" id="habit4" placeholder="E.g., Meditate">
+                    <div style="text-align: center;"><input type="checkbox"></div>
+                    <div style="text-align: center;"><input type="checkbox"></div>
+                    <div style="text-align: center;"><input type="checkbox"></div>
+                </div>
+                <div class="habit-row">
+                    <input type="text" id="habit5" placeholder="E.g., Journal">
+                    <div style="text-align: center;"><input type="checkbox"></div>
+                    <div style="text-align: center;"><input type="checkbox"></div>
+                    <div style="text-align: center;"><input type="checkbox"></div>
+                </div>
+            </div>
+            <button class="save-btn">Save</button>
+        </div>
+
+        <!-- Page 12: Self-Care Checklist -->
+        <div class="page" style="background: linear-gradient(135deg, #f5e6f0 0%, #e8d5e0 100%);">
+            <h1 style="font-style: italic;">Daily Self-Care Checklist</h1>
+            <p>Complete daily habits to tick check boxes</p>
+            <div class="encouragement">
+                💆‍♀️ Self-care isn't selfish. You can't pour from an empty cup.
+            </div>
+            <div style="background: rgba(255,255,255,0.9); padding: 30px; border-radius: 15px; margin-top: 20px;">
+                <div class="grid-2">
+                    <div>
+                        <input type="text" id="selfcare1" placeholder="E.g., Skincare routine">
+                        <input type="text" id="selfcare2" placeholder="E.g., Healthy breakfast">
+                        <input type="text" id="selfcare3" placeholder="E.g., Take a walk">
+                        <input type="text" id="selfcare4" placeholder="E.g., Connect with a friend">
+                        <input type="text" id="selfcare5" placeholder="E.g., Do something you enjoy">
+                        <input type="text" id="selfcare6" placeholder="E.g., Get 8 hours sleep">
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 18px; padding-top: 5px;">
+                        <input type="checkbox">
+                        <input type="checkbox">
+                        <input type="checkbox">
+                        <input type="checkbox">
+                        <input type="checkbox">
+                        <input type="checkbox">
+                    </div>
+                </div>
+            </div>
+            <button class="save-btn">Save</button>
+        </div>
+
+        <!-- Page 13: Stress Relief -->
+        <div class="page" style="background: linear-gradient(135deg, #f5e6f0 0%, #e8d5e0 100%);">
+            <h1>Stress Relief Activity</h1>
+            <div class="encouragement">
+                🧘‍♀️ Take 2 minutes to breathe. Your mind and body will thank you.
+            </div>
+            <div class="breathing-circle" id="breathingText">Breathe in</div>
+            <div style="text-align: center; margin-top: 30px;">
+                <button class="save-btn" id="breathingBtn">Start Breathing Exercise</button>
+                <p style="margin-top: 20px; color: #6b4760;">
+                    Follow the 4-4-6 pattern:<br>
+                    Breathe in (4s) → Hold (4s) → Breathe out (6s)
+                </p>
+            </div>
+        </div>
+
+        <!-- Page 14: Mind Dump -->
+        <div class="page" style="background: linear-gradient(135deg, #f5e6f0 0%, #e8d5e0 100%);">
+            <h1 style="font-style: italic;">Mind Dump Page</h1>
+            <p style="font-size: 18px; margin-bottom: 20px;">A Free page to unclutter Your Thoughts</p>
+            <div class="encouragement">
+                🧠 Let it all out. Sometimes we just need to empty our minds onto paper.
+            </div>
+            <textarea id="mindDump" style="min-height: 300px;" placeholder="Let all your thoughts flow here... worries, ideas, random thoughts, anything!"></textarea>
+            <div class="word-count" id="mindDumpCount">0 words</div>
+            <button class="save-btn">Save</button>
+        </div>
+
+        <!-- Page 15: Weekly Reflection -->
+        <div class="page" style="background: linear-gradient(135deg, #f5e6f0 0%, #e8d5e0 100%);">
+            <h1 style="font-style: italic;">Weekly Reflection</h1>
+            <div class="encouragement">
+                🌟 Reflection helps you learn and grow. Celebrate progress, not perfection!
+            </div>
+            <label>What went well?:</label>
+            <textarea id="weekWell" placeholder="Celebrate your wins, big and small..."></textarea>
+            <label>What can I improve?:</label>
+            <textarea id="weekImprove" placeholder="Be kind to yourself. Growth is a journey..."></textarea>
+            <button class="save-btn">Save Reflection</button>
+        </div>
+
+        <!-- Page 16: Monthly Reflection -->
+        <div class="page" style="background: linear-gradient(135deg, #f5e6f0 0%, #e8d5e0 100%);">
+            <h1 style="font-style: italic;">Monthly Reflection</h1>
+            <div class="encouragement">
+                📅 Look how far you've come! Monthly reflections reveal patterns and progress.
+            </div>
+            <label>What were your successes?:</label>
+            <textarea id="monthSuccess" placeholder="Celebrate your wins..."></textarea>
+            <label>What were your challenges?:</label>
+            <textarea id="monthChallenges" placeholder="Acknowledge the difficulties..."></textarea>
+            <label>What lessons did you learn?:</label>
+            <textarea id="monthLessons" placeholder="Reflect on your learnings..."></textarea>
+            <label>What are your goals for next month?:</label>
+            <textarea id="monthGoals" placeholder="Set your intentions..."></textarea>
+            <button class="save-btn">Save Reflection</button>
+        </div>
+
+        <!-- Page 17: Vision Board -->
+        <div class="page" style="background: linear-gradient(135deg, #f5e6f0 0%, #e8d5e0 100%);">
+            <h1 style="font-style: italic;">Vision Board Page</h1>
+            <p style="font-size: 18px; margin-bottom: 20px;">Visualize your dream life</p>
+            <div class="encouragement">
+                ✨ Dream big! What you focus on grows. Describe your ideal future in detail.
+            </div>
+            <textarea id="visionBoard" style="min-height: 400px;" placeholder="Describe your vision, goals, and dreams... Where do you see yourself? What does your ideal day look like? What do you want to achieve?"></textarea>
+            <button class="save-btn">Save Vision</button>
+        </div>
+
+        <!-- Page 18: SMART Goals -->
+        <div class="page" style="background: linear-gradient(135deg, #f5e6f0 0%, #e8d5e0 100%);">
+            <h1 style="font-style: italic;">Set SMART Goals now!</h1>
+            <p style="margin-bottom: 20px; color: #6b4760;">
+                <strong>SMART:</strong> Specific, Measurable, Achievable, Relevant, Time-bound
+            </p>
+            <div class="encouragement">
+                🎯 Goals give you direction. Break big dreams into actionable steps!
+            </div>
+            <div style="background: rgba(255,255,255,0.9); padding: 30px; border-radius: 15px;">
+                <input type="text" id="goal1" placeholder="1. Goal - E.g., Exercise 3x per week for the next month">
+                <input type="text" id="goal2" placeholder="2. Goal">
+                <input type="text" id="goal3" placeholder="3. Goal">
+                <input type="text" id="goal4" placeholder="4. Goal">
+                <input type="text" id="goal5" placeholder="5. Goal">
+                <input type="text" id="goal6" placeholder="6. Goal">
+                <input type="text" id="goal7" placeholder="7. Goal">
+                <input type="text" id="goal8" placeholder="8. Goal">
+            </div>
+            <button class="save-btn">Save Goals</button>
+        </div>
+
+        <!-- Page 19: Progress Tracker -->
+        <div class="page" style="background: linear-gradient(135deg, #f5e6f0 0%, #e8d5e0 100%);">
+            <h1 style="font-style: italic;">Write down your progress</h1>
+            <div class="encouragement">
+                📈 Progress isn't always linear. Even small steps forward count!
+            </div>
+            <div style="background: rgba(255,255,255,0.9); padding: 30px; border-radius: 15px;">
+                <input type="text" id="progress1" placeholder="1. Progress update - E.g., Completed week 1 of exercise plan">
+                <input type="text" id="progress2" placeholder="2. Progress update">
+                <input type="text" id="progress3" placeholder="3. Progress update">
+                <input type="text" id="progress4" placeholder="4. Progress update">
+                <input type="text" id="progress5" placeholder="5. Progress update">
+                <input type="text" id="progress6" placeholder="6. Progress update">
+                <input type="text" id="progress7" placeholder="7. Progress update">
+                <input type="text" id="progress8" placeholder="8. Progress update">
+            </div>
+            <button class="save-btn">Save Progress</button>
+        </div>
+
+        <!-- Page 20: Final Notes -->
+        <div class="page" style="background: linear-gradient(135deg, #f5e6f0 0%, #e8d5e0 100%);">
+            <h1 style="text-align: center; font-style: italic;">Notes</h1>
+            <textarea placeholder="Write your final thoughts..." id="notes3"></textarea>
+            <div class="word-count" id="notes3Count">0 words</div>
+            <textarea placeholder="Continue writing..." id="notes3b"></textarea>
+            <div class="word-count" id="notes3bCount">0 words</div>
+            <button class="save-btn">Save Notes</button>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 0;
+        const totalPages = 20;
+        let breathingInterval = null;
+
+        // Daily prompts rotation
+        const dailyPrompts = [
+            "What made you smile today?",
+            "What's one thing you're proud of today?",
+            "Who or what inspired you today?",
+            "What challenged you today and how did you handle it?",
+            "What's one thing you learned today?",
+            "What act of kindness did you give or receive?",
+            "What are you looking forward to tomorrow?",
+            "What made today unique or special?",
+            "How did you take care of yourself today?",
+            "What moment today would you like to relive?"
+        ];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadData();
+            updateNavigation();
+            setupEventListeners();
+            updateStreak();
+            showDailyPrompt();
+            updateProgress();
+            setTodayDate();
+            setupWordCounters();
+            checkReminder();
+        });
+
+        function setupEventListeners() {
+            // Navigation buttons
+            document.getElementById('prevBtn').addEventListener('click', () => changePage(-1));
+            document.getElementById('nextBtn').addEventListener('click', () => changePage(1));
+            document.getElementById('startBtn').addEventListener('click', () => changePage(1));
+
+            // Save buttons
+            const saveButtons = document.querySelectorAll('.save-btn');
+            saveButtons.forEach(btn => {
+                if (btn.id !== 'breathingBtn') {
+                    btn.addEventListener('click', saveData);
+                }
+            });
+
+            // Breathing exercise button
+            const breathingBtn = document.getElementById('breathingBtn');
+            if (breathingBtn) {
+                breathingBtn.addEventListener('click', startBreathing);
+            }
+
+            // Export button
+            document.getElementById('exportBtn').addEventListener('click', exportJournal);
+
+            // Color selectors for feelings
+            const colorBoxes = document.querySelectorAll('.color-box[data-feeling]');
+            colorBoxes.forEach(box => {
+                box.addEventListener('click', function() {
+                    // Remove selected class from siblings
+                    this.parentElement.querySelectorAll('.color-box').forEach(b => b.classList.remove('selected'));
+                    this.classList.add('selected');
+                    const feeling = this.getAttribute('data-feeling');
+                    selectColor(feeling);
+                });
+            });
+
+            // Color selectors for monthly mood
+            const moodBoxes = document.querySelectorAll('.color-box[data-mood]');
+            moodBoxes.forEach(box => {
+                box.addEventListener('click', function() {
+                    const moodId = this.getAttribute('data-mood');
+                    const value = this.getAttribute('data-value');
+                    document.getElementById(moodId).value = value;
+                    // Remove selected class from siblings
+                    this.parentElement.querySelectorAll('.color-box').forEach(b => b.classList.remove('selected'));
+                    this.classList.add('selected');
+                });
+            });
+
+            // Mood check listeners for stats
+            const moodChecks = document.querySelectorAll('.mood-check');
+            moodChecks.forEach(check => {
+                check.addEventListener('change', updateWeeklyStats);
+            });
+        }
+
+        function jumpToPage(pageNum) {
+            const pages = document.querySelectorAll('.page');
+            pages[currentPage].classList.remove('active');
+            currentPage = pageNum;
+            pages[currentPage].classList.add('active');
+            updateNavigation();
+            window.scrollTo(0, 0);
+        }
+
+        function changePage(direction) {
+            const pages = document.querySelectorAll('.page');
+            pages[currentPage].classList.remove('active');
+            
+            currentPage += direction;
+            
+            if (currentPage < 0) currentPage = 0;
+            if (currentPage >= totalPages) currentPage = totalPages - 1;
+            
+            pages[currentPage].classList.add('active');
+            updateNavigation();
+            updateProgress();
+            saveData();
+            
+            window.scrollTo(0, 0);
+        }
+
+        function updateNavigation() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const indicator = document.getElementById('pageIndicator');
+            
+            prevBtn.disabled = currentPage === 0;
+            nextBtn.disabled = currentPage === totalPages - 1;
+            indicator.textContent = `Page ${currentPage + 1} of ${totalPages}`;
+        }
+
+        function updateProgress() {
+            const progress = (currentPage / (totalPages - 1)) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function selectColor(color) {
+            const feelingMap = {
+                'red': 'Feeling: Challenging 😔',
+                'orange': 'Feeling: Okay 😐',
+                'green': 'Feeling: Great 😊'
+            };
+            document.getElementById('selectedFeeling').textContent = feelingMap[color];
+        }
+
+        function startBreathing() {
+            const breathingText = document.getElementById('breathingText');
+            const breathingBtn = document.getElementById('breathingBtn');
+            const circle = document.querySelector('.breathing-circle');
+            
+            if (breathingInterval) {
+                clearInterval(breathingInterval);
+                breathingInterval = null;
+                breathingBtn.textContent = 'Start Breathing Exercise';
+                breathingText.textContent = 'Breathe in';
+                circle.style.animation = 'none';
+                return;
+            }
+
+            breathingBtn.textContent = 'Stop Exercise';
+            circle.style.animation = 'breathe 14s infinite';
+            let step = 0;
+            const steps = ['Breathe in', 'Hold', 'Breathe out'];
+            
+            function nextStep() {
+                breathingText.textContent = steps[step];
+                if (step === 0) {
+                    setTimeout(() => {
+                        step = 1;
+                        breathingText.textContent = steps[step];
+                    }, 4000);
+                } else if (step === 1) {
+                    setTimeout(() => {
+                        step = 2;
+                        breathingText.textContent = steps[step];
+                    }, 4000);
+                } else {
+                    setTimeout(() => {
+                        step = 0;
+                        breathingText.textContent = steps[step];
+                    }, 6000);
+                }
+            }
+
+            nextStep();
+            breathingInterval = setInterval(nextStep, 14000);
+        }
+
+        async function updateStreak() {
+            let streak = 0;
+            let lastVisit = null;
+            
+            try {
+                // Try to get streak from cloud
+                const cloudStreak = await window.storage.get('journal-streak');
+                const cloudLastVisit = await window.storage.get('journal-last-visit');
+                
+                if (cloudStreak && cloudStreak.value) {
+                    streak = parseInt(cloudStreak.value);
+                }
+                if (cloudLastVisit && cloudLastVisit.value) {
+                    lastVisit = cloudLastVisit.value;
+                }
+            } catch (error) {
+                // Fallback to localStorage
+                streak = parseInt(localStorage.getItem('streak') || '0');
+                lastVisit = localStorage.getItem('lastVisit');
+            }
+            
+            const today = new Date().toDateString();
+            
+            if (lastVisit) {
+                const lastDate = new Date(lastVisit);
+                const todayDate = new Date(today);
+                const diffTime = todayDate - lastDate;
+                const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+                
+                if (diffDays === 1) {
+                    streak++;
+                } else if (diffDays > 1) {
+                    streak = 1;
+                }
+            } else {
+                streak = 1;
+            }
+            
+            // Save to both cloud and local
+            try {
+                await window.storage.set('journal-streak', streak.toString());
+                await window.storage.set('journal-last-visit', today);
+            } catch (error) {
+                console.log('Cloud streak save failed, using local');
+            }
+            
+            localStorage.setItem('streak', streak);
+            localStorage.setItem('lastVisit', today);
+            document.getElementById('streakNumber').textContent = streak;
+        }
+
+        function showDailyPrompt() {
+            const dayOfYear = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 1000 / 60 / 60 / 24);
+            const promptIndex = dayOfYear % dailyPrompts.length;
+            const promptElement = document.getElementById('dailyPromptText');
+            if (promptElement) {
+                promptElement.textContent = dailyPrompts[promptIndex];
+            }
+        }
+
+        function setTodayDate() {
+            const today = new Date().toISOString().split('T')[0];
+            const dateInput = document.getElementById('dailyDate');
+            if (dateInput && !dateInput.value) {
+                dateInput.value = today;
+            }
+            
+            const journalDate = document.getElementById('journalDate');
+            if (journalDate) {
+                journalDate.textContent = new Date().toLocaleDateString('en-US', { 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                });
+            }
+        }
+
+        function setupWordCounters() {
+            const textareas = {
+                'notes1': 'notes1Count',
+                'notes1b': 'notes1bCount',
+                'notes2': 'notes2Count',
+                'notes2b': 'notes2bCount',
+                'notes3': 'notes3Count',
+                'notes3b': 'notes3bCount',
+                'dailyExperience': 'dailyExpCount',
+                'mindDump': 'mindDumpCount'
+            };
+
+            Object.keys(textareas).forEach(textareaId => {
+                const textarea = document.getElementById(textareaId);
+                const counter = document.getElementById(textareas[textareaId]);
+                if (textarea && counter) {
+                    textarea.addEventListener('input', function() {
+                        const words = this.value.trim().split(/\s+/).filter(word => word.length > 0).length;
+                        counter.textContent = words + ' words';
+                    });
+                }
+            });
+        }
+
+        function updateWeeklyStats() {
+            let goodDays = 0, okayDays = 0, badDays = 0;
+            
+            for (let i = 1; i <= 7; i++) {
+                if (document.getElementById(`week${i}good`)?.checked) goodDays++;
+                if (document.getElementById(`week${i}ok`)?.checked) okayDays++;
+                if (document.getElementById(`week${i}bad`)?.checked) badDays++;
+            }
+            
+            document.getElementById('goodDays').textContent = goodDays;
+            document.getElementById('okayDays').textContent = okayDays;
+            document.getElementById('badDays').textContent = badDays;
+        }
+
+        function checkReminder() {
+            const hour = new Date().getHours();
+            // Show reminder at 8 PM
+            if (hour === 20) {
+                const lastReminder = localStorage.getItem('lastReminder');
+                const today = new Date().toDateString();
+                
+                if (lastReminder !== today) {
+                    setTimeout(() => {
+                        document.getElementById('reminder').classList.add('show');
+                        localStorage.setItem('lastReminder', today);
+                    }, 5000);
+                }
+            }
+        }
+
+        function closeReminder() {
+            document.getElementById('reminder').classList.remove('show');
+        }
+
+        function exportJournal() {
+            const data = {};
+            const inputs = document.querySelectorAll('input[type="text"], input[type="date"], textarea, input[type="checkbox"]');
+            
+            inputs.forEach(input => {
+                if (input.id) {
+                    if (input.type === 'checkbox') {
+                        data[input.id] = input.checked;
+                    } else {
+                        data[input.id] = input.value;
+                    }
+                }
+            });
+
+            const journalText = generateReadableExport(data);
+            const blob = new Blob([journalText], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `journal-${new Date().toISOString().split('T')[0]}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+
+            showSavedMessage('Journal exported! 📥');
+        }
+
+        function generateReadableExport(data) {
+            const ownerName = data.ownerName || 'Unknown';
+            const date = new Date().toLocaleDateString();
+            
+            let text = `====================================\n`;
+            text += `   MY SELF-CARE JOURNAL\n`;
+            text += `   Owner: ${ownerName}\n`;
+            text += `   Exported: ${date}\n`;
+            text += `====================================\n\n`;
+
+            if (data.dailyExperience) {
+                text += `\n📝 DAILY EXPERIENCE\n`;
+                text += `Date: ${data.dailyDate || 'Not specified'}\n`;
+                text += `${data.dailyExperience}\n`;
+            }
+
+            if (data.grateful1 || data.grateful2 || data.grateful3) {
+                text += `\n🙏 GRATITUDE\n`;
+                if (data.grateful1) text += `• ${data.grateful1}\n`;
+                if (data.grateful2) text += `• ${data.grateful2}\n`;
+                if (data.grateful3) text += `• ${data.grateful3}\n`;
+            }
+
+            if (data.affirmation1 || data.affirmation2) {
+                text += `\n💪 AFFIRMATIONS\n`;
+                if (data.affirmation1) text += `• ${data.affirmation1}\n`;
+                if (data.affirmation2) text += `• ${data.affirmation2}\n`;
+                if (data.affirmation3) text += `• ${data.affirmation3}\n`;
+                if (data.affirmation4) text += `• ${data.affirmation4}\n`;
+            }
+
+            if (data.goal1) {
+                text += `\n🎯 GOALS\n`;
+                for (let i = 1; i <= 8; i++) {
+                    if (data[`goal${i}`]) text += `${i}. ${data[`goal${i}`]}\n`;
+                }
+            }
+
+            return text;
+        }
+
+        function saveData() {
+            const data = {};
+            
+            const inputs = document.querySelectorAll('input[type="text"], input[type="date"], textarea, input[type="checkbox"]');
+            inputs.forEach(input => {
+                if (input.id) {
+                    if (input.type === 'checkbox') {
+                        data[input.id] = input.checked;
+                    } else {
+                        data[input.id] = input.value;
+                    }
+                }
+            });
+            
+            data.currentPage = currentPage;
+            data.lastSaved = new Date().toISOString();
+            
+            sessionStorage.setItem('journalData', JSON.stringify(data));
+            localStorage.setItem('journalData', JSON.stringify(data));
+            
+            showSavedMessage();
+        }
+
+        function             showSavedMessage(message = '✓ Saved!') {
+            const savedMsg = document.getElementById('savedMessage');
+            savedMsg.textContent = message;
+            savedMsg.classList.add('show');
+            setTimeout(() => {
+                savedMsg.classList.remove('show');
+            }, 2000);
+        }
+
+        function loadData() {
+            const savedData = localStorage.getItem('journalData') || sessionStorage.getItem('journalData');
+            if (!savedData) return;
+            
+            try {
+                const data = JSON.parse(savedData);
+                
+                if (data.currentPage !== undefined) {
+                    currentPage = data.currentPage;
+                    const pages = document.querySelectorAll('.page');
+                    pages.forEach(page => page.classList.remove('active'));
+                    if (pages[currentPage]) {
+                        pages[currentPage].classList.add('active');
+                    }
+                }
+                
+                Object.keys(data).forEach(key => {
+                    const element = document.getElementById(key);
+                    if (element) {
+                        if (element.type === 'checkbox') {
+                            element.checked = data[key];
+                        } else {
+                            element.value = data[key];
+                        }
+                    }
+                });
+
+                updateWeeklyStats();
+            } catch (e) {
+                console.error('Error loading data:', e);
+            }
+        }
+
+        async function saveData() {
+            const data = {};
+            
+            const inputs = document.querySelectorAll('input[type="text"], input[type="date"], textarea, input[type="checkbox"]');
+            inputs.forEach(input => {
+                if (input.id) {
+                    if (input.type === 'checkbox') {
+                        data[input.id] = input.checked;
+                    } else {
+                        data[input.id] = input.value;
+                    }
+                }
+            });
+            
+            data.currentPage = currentPage;
+            data.lastSaved = new Date().toISOString();
+            
+            // Save to browser storage as backup
+            sessionStorage.setItem('journalData', JSON.stringify(data));
+            localStorage.setItem('journalData', JSON.stringify(data));
+            
+            // Save to cloud
+            try {
+                await window.storage.set('journal-main-data', JSON.stringify(data));
+                await window.storage.set('journal-last-sync', new Date().toISOString());
+                showSavedMessage('✓ Saved to Cloud!');
+            } catch (error) {
+                console.error('Cloud save error:', error);
+                showSavedMessage('✓ Saved Locally');
+            }
+        }
+
+        async function loadData() {
+            try {
+                // Try to load from cloud first
+                const cloudData = await window.storage.get('journal-main-data');
+                
+                if (cloudData && cloudData.value) {
+                    const data = JSON.parse(cloudData.value);
+                    applyLoadedData(data);
+                    
+                    const lastSync = await window.storage.get('journal-last-sync');
+                    if (lastSync && lastSync.value) {
+                        console.log('Loaded from cloud. Last sync:', new Date(lastSync.value).toLocaleString());
+                    }
+                    return;
+                }
+            } catch (error) {
+                console.log('Cloud load failed, trying local storage:', error);
+            }
+            
+            // Fallback to local storage
+            const savedData = localStorage.getItem('journalData') || sessionStorage.getItem('journalData');
+            if (!savedData) return;
+            
+            try {
+                const data = JSON.parse(savedData);
+                applyLoadedData(data);
+            } catch (e) {
+                console.error('Error loading data:', e);
+            }
+        }
+
+        function applyLoadedData(data) {
+            if (data.currentPage !== undefined) {
+                currentPage = data.currentPage;
+                const pages = document.querySelectorAll('.page');
+                pages.forEach(page => page.classList.remove('active'));
+                if (pages[currentPage]) {
+                    pages[currentPage].classList.add('active');
+                }
+            }
+            
+            Object.keys(data).forEach(key => {
+                const element = document.getElementById(key);
+                if (element) {
+                    if (element.type === 'checkbox') {
+                        element.checked = data[key];
+                    } else {
+                        element.value = data[key];
+                    }
+                }
+            });
+
+            updateWeeklyStats();
+        }
+
+        async function exportJournal() {
+            const data = {};
+            const inputs = document.querySelectorAll('input[type="text"], input[type="date"], textarea, input[type="checkbox"]');
+            
+            inputs.forEach(input => {
+                if (input.id) {
+                    if (input.type === 'checkbox') {
+                        data[input.id] = input.checked;
+                    } else {
+                        data[input.id] = input.value;
+                    }
+                }
+            });
+
+            const journalText = generateReadableExport(data);
+            const blob = new Blob([journalText], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `journal-${new Date().toISOString().split('T')[0]}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+
+            showSavedMessage('Journal exported! 📥');
+        }
+
+        // Auto-save every 30 seconds
+        setInterval(saveData, 30000);
+
+        // Save before leaving the page
+        window.addEventListener('beforeunload', saveData);
+    </script>
+</body>
+</html>
